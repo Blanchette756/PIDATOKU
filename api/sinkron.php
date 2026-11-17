@@ -5,6 +5,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 
 require_once __DIR__ . '/../config/layanan.php';
+require_once __DIR__ . '/../config/sesi.php';
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
@@ -20,6 +21,8 @@ if ($method !== 'POST') {
     header('Allow: POST, OPTIONS');
     kirimError(405, 'Method tidak diizinkan. Gunakan POST.');
 }
+
+wajibAdmin();
 
 $youtube = sumberYoutube();
 if (!$youtube->siap()) {

@@ -5,6 +5,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 
 require_once __DIR__ . '/../config/layanan.php';
+require_once __DIR__ . '/../config/sesi.php';
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $methodDiizinkan = 'GET, POST, PATCH, DELETE, OPTIONS';
@@ -339,6 +340,10 @@ function hapusPidato(int $id): never
 
     http_response_code(204);
     exit;
+}
+
+if (in_array($method, ['POST', 'PATCH', 'DELETE'], true)) {
+    wajibAdmin();
 }
 
 match ($method) {

@@ -6,13 +6,18 @@ import {
     buatElemen,
     tampilkanPagination,
     panggilApi,
-    sinkronOtomatis
+    sinkronOtomatis,
+    ambilAdmin,
+    endpointLogout
 } from './arsip.js';
 
 const jumlahPerHalaman = 10;
 const polaTautanYoutube = /^(?:[A-Za-z0-9_-]{11}|(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|live\/|embed\/|shorts\/)|youtu\.be\/)[A-Za-z0-9_-]{11}(?:[?&#/].*)?)$/;
 
 const elemen = {
+    utama: document.getElementById('main'),
+    namaAdmin: document.getElementById('nama-admin'),
+    tombolKeluar: document.getElementById('tombol-keluar'),
     statusSinkron: document.getElementById('status-sinkron'),
     notifikasi: document.getElementById('notifikasi'),
     form: document.getElementById('form-pidato'),
@@ -71,6 +76,11 @@ function bersihkanError() {
 }
 
 function tampilkanErrorServer(error) {
+    if (error.status === 401) {
+        location.replace('login.html');
+        return;
+    }
+
     const sisa = Object.entries(error.aturan).filter(([nama, pesan]) => !tandaiError(nama, pesan));
     const tambahan = sisa.map(([, pesan]) => pesan).join(' ');
     tampilkanNotifikasi(`${error.message}${tambahan ? `. ${tambahan}` : ''}`, 'error');
@@ -348,6 +358,23 @@ elemen.form.addEventListener('input', peristiwa => {
     }
 });
 
-aturMode(null);
-await muatDaftar();
-sinkronOtomatis(muatDaftar, tampilkanStatusSinkron);
+elemen.tombolKeluar.addEventListener('click', async () => {
+    elemen.tombolKeluar.disabled = true;
+    try {
+        await panggilApi(endpointLogout, { method: 'POST' });
+    } finally {
+        location.replace('login.html');
+    }
+});
+
+const admin = await ambilAdmin();
+
+if (admin === null) {
+    location.replace('login.html');
+} else {
+    elemen.namaAdmin.textContent = admin.nama;
+    elemen.utama.hidden = false;
+    aturMode(null);
+    await muatDaftar();
+    sinkronOtomatis(muatDaftar, tampilkanStatusSinkron);
+}

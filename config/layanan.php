@@ -36,8 +36,14 @@ require_once dirname(__DIR__) . '/data/DataPasar.php';
 require_once dirname(__DIR__) . '/data/SumberIhsg.php';
 require_once dirname(__DIR__) . '/data/SumberYoutube.php';
 require_once dirname(__DIR__) . '/data/SinkronPidato.php';
+require_once dirname(__DIR__) . '/data/DataAdmin.php';
 
 date_default_timezone_set('Asia/Jakarta');
+
+function dataAdmin(): DataAdmin
+{
+    return new DataAdmin(db());
+}
 
 function dataPidato(): DataPidato
 {

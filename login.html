@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login Admin - Pidatoku</title>
+    <link rel="stylesheet" href="css/styles.css?v=10">
+</head>
+
+<body>
+
+    <aside class="ticker-bar" role="status">
+        <span class="ticker-badge">LOGIN ADMIN</span>
+        <span class="ticker-title">PUSAT DATA FINANSIAL PRESIDEN</span>
+        <p class="ticker-marquee" aria-hidden="true">
+            <span>Arsip pidato dapat dilihat siapa saja | Hanya admin yang dapat menambah, mengubah, dan menghapus arsip</span>
+        </p>
+    </aside>
+
+    <header>
+        <nav class="container nav-wrapper" aria-label="Navigasi Utama">
+            <hgroup class="brand">
+                <h1>Pidatoku</h1>
+                <p class="tagline">Platform Pantau Pidato & Sentimen Finansial</p>
+            </hgroup>
+            <ul>
+                <li><a href="index.html#live-monitor">Monitor Langsung</a></li>
+                <li><a href="arsip.html">Arsip Data</a></li>
+                <li><a href="index.html#kontak">Beri Masukan</a></li>
+                <li><a href="kelola-arsip.html">Kelola Arsip</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main id="main" class="container">
+
+        <section class="card login-card" aria-labelledby="judul-login">
+            <h2 id="judul-login" class="kelola-card-title">Masuk Admin</h2>
+            <p class="section-desc">Halaman ini hanya untuk admin pengelola arsip. Pengunjung umum tidak perlu
+                login untuk melihat arsip pidato.</p>
+
+            <aside class="notice" id="notifikasi" role="alert" aria-live="assertive" hidden></aside>
+
+            <form id="form-login" novalidate>
+                <p class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" autocomplete="username" maxlength="190"
+                        aria-describedby="error-email">
+                    <span id="error-email" class="field-error" aria-live="polite"></span>
+                </p>
+
+                <p class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" autocomplete="current-password"
+                        maxlength="255" aria-describedby="error-password">
+                    <span id="error-password" class="field-error" aria-live="polite"></span>
+                </p>
+
+                <footer class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="tombol-masuk">Masuk</button>
+                </footer>
+            </form>
+        </section>
+
+    </main>
+
+    <footer>
+        <section class="container footer-content">
+            <p>&copy; 2026 Pidatoku. Mata Kuliah Pemrograman Web.</p>
+            <ul class="footer-links">
+                <li><a href="#main">Kembali ke Atas</a></li>
+                <li><a href="https://github.com/Blanchette756/PIDATOKU" target="_blank"
+                        rel="noopener noreferrer">Repositori GitHub</a></li>
+            </ul>
+        </section>
+    </footer>
+
+    <script type="module" src="js/login.js"></script>
+</body>
+
+</html>

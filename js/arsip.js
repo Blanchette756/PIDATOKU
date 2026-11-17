@@ -1,5 +1,8 @@
 export const endpointPidato = './api/pidato.php';
 export const endpointSinkron = './api/sinkron.php';
+export const endpointLogin = './api/login.php';
+export const endpointLogout = './api/logout.php';
+export const endpointSaya = './api/saya.php';
 
 const formatTanggalPanjang = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 const formatTanggalPendek = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -207,6 +210,14 @@ export async function panggilApi(url, opsi = {}) {
     const isi = await respons.json().catch(() => null);
     if (!respons.ok) throw new GalatApi(respons.status, isi);
     return isi;
+}
+
+export async function ambilAdmin() {
+    try {
+        return (await panggilApi(endpointSaya)).data;
+    } catch {
+        return null;
+    }
 }
 
 export async function sinkronOtomatis(saatBerubah, saatStatus) {
