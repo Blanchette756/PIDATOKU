@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/KategoriPidato.php';
+
 final class SumberYoutube
 {
     private const URL_API = 'https://www.googleapis.com/youtube/v3/';
@@ -124,11 +126,13 @@ final class SumberYoutube
         $snippet = $video['snippet'];
         $thumbnail = $snippet['thumbnails'] ?? [];
         $judul = self::judulTanpaLive($snippet['title']);
+        $deskripsi = self::ringkasDeskripsi($snippet['description'] ?? '');
 
         return [
             'video_id' => $video['id'],
             'judul' => mb_substr($judul, 0, 255),
-            'deskripsi' => self::ringkasDeskripsi($snippet['description'] ?? ''),
+            'kategori' => KategoriPidato::tebak($judul, $deskripsi),
+            'deskripsi' => $deskripsi,
             'thumbnail' => $thumbnail['maxres']['url'] ?? $thumbnail['standard']['url'] ?? $thumbnail['high']['url'] ?? null,
             'durasi_detik' => self::durasiDetik($video['contentDetails']['duration'] ?? '') ?: null,
             'tayang_pada' => self::tentukanWaktuTayang(

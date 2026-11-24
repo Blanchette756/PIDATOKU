@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS pidato (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     video_id VARCHAR(11) NOT NULL UNIQUE,
     judul VARCHAR(255) NOT NULL,
-    kategori ENUM('Ekonomi','Geopolitik','Kenegaraan','Pendidikan') NULL,
+    kategori ENUM('Ekonomi','Infrastruktur','Hubungan Internasional','Pertahanan & Keamanan','Sosial','Kenegaraan') NULL,
     deskripsi TEXT NULL,
     pembicara VARCHAR(150) NOT NULL DEFAULT 'Presiden Republik Indonesia (Prabowo Subianto)',
     sumber VARCHAR(100) NOT NULL DEFAULT 'Sekretariat Presiden',

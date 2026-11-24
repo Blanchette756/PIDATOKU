@@ -1,9 +1,11 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/KategoriPidato.php';
+
 final class DataPidato
 {
-    public const DAFTAR_KATEGORI = ['Ekonomi', 'Geopolitik', 'Kenegaraan', 'Pendidikan'];
+    public const DAFTAR_KATEGORI = KategoriPidato::DAFTAR;
     public const DAFTAR_URUTAN = ['terbaru', 'terlama', 'ihsg_tertinggi', 'ihsg_terendah'];
 
     private const KOLOM_PIDATO = 'p.id, p.video_id, p.judul, p.kategori, p.deskripsi, p.pembicara, p.sumber,
@@ -205,6 +207,21 @@ final class DataPidato
         return $stmt->fetchAll();
     }
 
+    public function tanpaKategori(int $batas): array
+    {
+        $stmt = $this->pdo->prepare('SELECT id, judul, deskripsi FROM pidato WHERE kategori IS NULL ORDER BY tayang_pada DESC LIMIT :batas');
+        $stmt->bindValue('batas', $batas, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll();
+    }
+
+    public function aturKategori(int $id, string $kategori): void
+    {
+        $stmt = $this->pdo->prepare('UPDATE pidato SET kategori = :kategori WHERE id = :id AND kategori IS NULL');
+        $stmt->execute(['kategori' => $kategori, 'id' => $id]);
+    }
+
     public function ringkasan(): array
     {
         $umum = $this->pdo->query(
@@ -228,6 +245,15 @@ final class DataPidato
             'SELECT DISTINCT YEAR(tayang_pada) FROM pidato ORDER BY 1 DESC'
         )->fetchAll(PDO::FETCH_COLUMN);
 
+        $jumlahKategori = $this->pdo->query(
+            'SELECT kategori, COUNT(*) FROM pidato WHERE kategori IS NOT NULL GROUP BY kategori'
+        )->fetchAll(PDO::FETCH_KEY_PAIR);
+
+        $perKategori = array_map(
+            fn(string $kategori): array => ['kategori' => $kategori, 'jumlah' => (int) ($jumlahKategori[$kategori] ?? 0)],
+            self::DAFTAR_KATEGORI
+        );
+
         return [
             'total_pidato' => (int) $umum['total'],
             'sejak' => $umum['sejak'],
@@ -239,7 +265,8 @@ final class DataPidato
                 'tayang_pada' => $terbesar['tayang_pada'],
                 'perubahan' => (float) $terbesar['perubahan']
             ],
-            'daftar_tahun' => array_map('intval', $daftarTahun)
+            'daftar_tahun' => array_map('intval', $daftarTahun),
+            'per_kategori' => $perKategori
         ];
     }
 

@@ -217,7 +217,7 @@ function tambahPidato(): never
         kirimError(422, 'Data tidak valid', ['tautan_video' => 'Video masih siaran langsung, terjadwal, atau tidak boleh disematkan']);
     }
 
-    $pidato = $video['pidato'] + ['kategori' => $kategori];
+    $pidato = ['kategori' => $kategori ?? $video['pidato']['kategori']] + $video['pidato'];
 
     try {
         $dampak = dataPasar()->hitung(substr($pidato['tayang_pada'], 0, 10));

@@ -232,7 +232,7 @@ export async function sinkronOtomatis(saatBerubah, saatStatus) {
             return;
         }
 
-        if (hasil.pidato_ditambahkan > 0 || hasil.dampak_pasar_diperbarui > 0) {
+        if (hasil.pidato_ditambahkan > 0 || hasil.dampak_pasar_diperbarui > 0 || hasil.kategori_diisi > 0) {
             await saatBerubah?.(hasil);
         }
 

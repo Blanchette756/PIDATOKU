@@ -50,6 +50,7 @@ const elemen = {
     cari: document.getElementById('cari'),
     tahun: document.getElementById('filter-tahun'),
     urutan: document.getElementById('filter-urutan'),
+    kategori: document.getElementById('filter-kategori'),
     infoJumlah: document.getElementById('info-jumlah'),
     daftar: document.getElementById('daftar-pidato'),
     pagination: document.getElementById('pagination'),
@@ -65,6 +66,7 @@ function bacaStateDariUrl() {
     return {
         kataKunci: (parameter.get('q') ?? '').slice(0, 100),
         tahun: /^\d{4}$/.test(parameter.get('tahun') ?? '') ? parameter.get('tahun') : '',
+        kategori: (parameter.get('kategori') ?? '').slice(0, 50),
         urutan: daftarUrutan.includes(urutan) ? urutan : 'terbaru',
         halaman: Number.isInteger(halaman) && halaman > 0 ? halaman : 1,
         putar: Number.isInteger(putar) && putar > 0 ? putar : null
@@ -83,6 +85,7 @@ function simpanStateKeUrl() {
     if (state.putar) parameter.set('putar', state.putar);
     if (state.kataKunci) parameter.set('q', state.kataKunci);
     if (state.tahun) parameter.set('tahun', state.tahun);
+    if (state.kategori) parameter.set('kategori', state.kategori);
     if (state.urutan !== 'terbaru') parameter.set('urutan', state.urutan);
     if (state.halaman > 1) parameter.set('halaman', state.halaman);
 
@@ -122,6 +125,36 @@ function isiStatistik(ringkasan) {
         .filter(tahun => !pilihanTerpasang.has(String(tahun)))
         .forEach(tahun => elemen.tahun.append(buatElemen('option', { value: tahun, teks: tahun })));
     elemen.tahun.value = state.tahun;
+
+    isiFilterKategori(ringkasan.per_kategori, ringkasan.total_pidato);
+}
+
+function isiFilterKategori(perKategori, totalPidato) {
+    const pilihan = [{ kategori: '', jumlah: totalPidato }, ...perKategori.filter(item => item.jumlah > 0)];
+
+    elemen.kategori.replaceChildren(...pilihan.map(({ kategori, jumlah }) => {
+        const tombol = buatElemen('button', {
+            type: 'button',
+            kelas: 'chip-kategori',
+            'aria-pressed': String(state.kategori === kategori),
+            'data-kategori': kategori
+        }, [
+            buatElemen('span', { teks: kategori || 'Semua' }),
+            buatElemen('span', { kelas: 'chip-jumlah', teks: jumlah.toLocaleString('id-ID') })
+        ]);
+        return tombol;
+    }));
+}
+
+function pilihKategori(kategori) {
+    if (state.kategori === kategori) return;
+
+    state.kategori = kategori;
+    state.halaman = 1;
+    elemen.kategori.querySelectorAll('.chip-kategori').forEach(tombol => {
+        tombol.setAttribute('aria-pressed', String(tombol.dataset.kategori === kategori));
+    });
+    muatDaftar();
 }
 
 function aturStatusPerubahan(elemenTeks, teks, kelas) {
@@ -282,6 +315,7 @@ async function muatDaftar({ gulir = false } = {}) {
     const parameter = new URLSearchParams({ halaman: state.halaman, per_halaman: jumlahPerHalaman, urutan: state.urutan });
     if (state.kataKunci) parameter.set('q', state.kataKunci);
     if (state.tahun) parameter.set('tahun', state.tahun);
+    if (state.kategori) parameter.set('kategori', state.kategori);
 
     simpanStateKeUrl();
     elemen.daftar.setAttribute('aria-busy', 'true');
@@ -317,6 +351,10 @@ async function muatDaftar({ gulir = false } = {}) {
         });
     } catch (error) {
         if (nomor !== nomorPermintaanDaftar) return;
+        if (error.status === 400 && error.aturan.kategori && state.kategori) {
+            state.kategori = '';
+            return muatDaftar();
+        }
         elemen.infoJumlah.textContent = '';
         elemen.pagination.replaceChildren();
         elemen.daftar.replaceChildren(buatElemen('p', { kelas: 'arsip-kosong', teks: `Gagal memuat arsip: ${error.message}` }));
@@ -371,6 +409,11 @@ elemen.urutan.addEventListener('change', () => {
     state.urutan = elemen.urutan.value;
     state.halaman = 1;
     muatDaftar();
+});
+
+elemen.kategori.addEventListener('click', peristiwa => {
+    const tombol = peristiwa.target.closest('.chip-kategori');
+    if (tombol) pilihKategori(tombol.dataset.kategori);
 });
 
 elemen.formFilter.addEventListener('submit', peristiwa => peristiwa.preventDefault());

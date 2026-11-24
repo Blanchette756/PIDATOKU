@@ -11,6 +11,7 @@ final class SinkronPidato
     private const JEDA_SINKRON_DETIK = 600;
     private const HALAMAN_ARSIP_PER_SINKRON = 4;
     private const BATAS_PERBARUI_PASAR = 40;
+    private const BATAS_LENGKAPI_KATEGORI = 300;
 
     public function __construct(
         private DataPidato $dataPidato,
@@ -31,7 +32,7 @@ final class SinkronPidato
             $status = $this->bacaStatus();
 
             if ($status['arsip_lengkap'] && time() - $status['terakhir'] < self::JEDA_SINKRON_DETIK) {
-                return $this->hasil('dilewati', 0, 0, $status);
+                return $this->hasil('dilewati', 0, 0, $status, $this->lengkapiKategori());
             }
 
             $ditambahkan = $this->ambilHalaman(null)['ditambahkan'];
@@ -51,11 +52,12 @@ final class SinkronPidato
             }
 
             $pasarDiperbarui = $this->perbaruiDataPasar();
+            $kategoriDiisi = $this->lengkapiKategori();
 
             $status['terakhir'] = time();
             $this->simpanStatus($status);
 
-            return $this->hasil('selesai', $ditambahkan, $pasarDiperbarui, $status);
+            return $this->hasil('selesai', $ditambahkan, $pasarDiperbarui, $status, $kategoriDiisi);
         } finally {
             flock($kunci, LOCK_UN);
             fclose($kunci);
@@ -111,6 +113,17 @@ final class SinkronPidato
         return $jumlah;
     }
 
+    private function lengkapiKategori(): int
+    {
+        $daftar = $this->dataPidato->tanpaKategori(self::BATAS_LENGKAPI_KATEGORI);
+
+        foreach ($daftar as $pidato) {
+            $this->dataPidato->aturKategori((int) $pidato['id'], KategoriPidato::tebak($pidato['judul'], $pidato['deskripsi']));
+        }
+
+        return count($daftar);
+    }
+
     private function bacaStatus(): array
     {
         $status = is_file($this->fileStatus) ? json_decode((string) file_get_contents($this->fileStatus), true) : null;
@@ -127,12 +140,13 @@ final class SinkronPidato
         file_put_contents($this->fileStatus, json_encode($status), LOCK_EX);
     }
 
-    private function hasil(string $keadaan, int $ditambahkan, int $pasarDiperbarui, array $status): array
+    private function hasil(string $keadaan, int $ditambahkan, int $pasarDiperbarui, array $status, int $kategoriDiisi = 0): array
     {
         return [
             'keadaan' => $keadaan,
             'pidato_ditambahkan' => $ditambahkan,
             'dampak_pasar_diperbarui' => $pasarDiperbarui,
+            'kategori_diisi' => $kategoriDiisi,
             'arsip_lengkap' => $status['arsip_lengkap'],
             'sinkron_terakhir' => $status['terakhir'] > 0 ? date(DATE_ATOM, $status['terakhir']) : null
         ];
