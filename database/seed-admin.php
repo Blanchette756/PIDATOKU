@@ -12,8 +12,8 @@ require_once dirname(__DIR__) . '/data/DataAdmin.php';
 [, $nama, $email, $password] = array_pad($argv, 4, '');
 $email = strtolower(trim($email));
 
-if ($nama === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false || mb_strlen($password) < 4) {
-    fwrite(STDERR, "Pemakaian: php database/seed-admin.php \"Nama Admin\" email@contoh.com PasswordMinimal4\n");
+if ($nama === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false || mb_strlen($password) < 8) {
+    fwrite(STDERR, "Pemakaian: php database/seed-admin.php \"Nama Admin\" email@contoh.com PasswordMinimal8\n");
     exit(1);
 }
 

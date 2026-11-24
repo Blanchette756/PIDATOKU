@@ -58,3 +58,12 @@ CREATE TABLE IF NOT EXISTS admin (
     password_hash VARCHAR(255) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS percobaan_login (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    alamat_ip VARCHAR(45) NOT NULL,
+    email VARCHAR(190) NOT NULL,
+    dicoba_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_percobaan_login_ip (alamat_ip, dicoba_pada),
+    INDEX idx_percobaan_login_email (email, dicoba_pada)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -8,6 +8,8 @@ header('Cache-Control: no-store');
 require_once __DIR__ . '/../config/sesi.php';
 
 const HASH_PALSU = '$2y$12$LgszvZTpbzWap7xwe5040OmYZp5R/ESKSiJf4qfL02aeT2hRM/FFO';
+const BATAS_LOGIN_GAGAL = 5;
+const JENDELA_LOGIN_GAGAL_DETIK = 900;
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
@@ -49,8 +51,24 @@ if ($errors !== []) {
     kirimError(422, 'Data tidak valid', $errors);
 }
 
+$alamatIp = (string) ($_SERVER['REMOTE_ADDR'] ?? 'tidak-diketahui');
+
 try {
-    $admin = dataAdmin()->cariDariEmail($email);
+    $dataAdmin = dataAdmin();
+    $sisaBlokir = $dataAdmin->sisaBlokirLogin($alamatIp, $email, BATAS_LOGIN_GAGAL, JENDELA_LOGIN_GAGAL_DETIK);
+} catch (Throwable $e) {
+    catatError($e, 'cek percobaan login');
+    kirimError(500, 'Gagal memproses login');
+}
+
+if ($sisaBlokir > 0) {
+    error_log(sprintf('[pidatoku] login diblokir: ip %s, email %s, sisa %d detik', $alamatIp, $email, $sisaBlokir));
+    header('Retry-After: ' . $sisaBlokir);
+    kirimError(429, 'Terlalu banyak percobaan login gagal. Coba lagi dalam ' . (int) ceil($sisaBlokir / 60) . ' menit');
+}
+
+try {
+    $admin = $dataAdmin->cariDariEmail($email);
 } catch (Throwable $e) {
     catatError($e, 'cari admin');
     kirimError(500, 'Gagal memproses login');
@@ -59,7 +77,19 @@ try {
 $passwordCocok = password_verify($password, $admin['password_hash'] ?? HASH_PALSU);
 
 if ($admin === null || !$passwordCocok) {
+    try {
+        $dataAdmin->catatLoginGagal($alamatIp, $email);
+    } catch (Throwable $e) {
+        catatError($e, 'catat login gagal');
+    }
+    error_log(sprintf('[pidatoku] login gagal: ip %s, email %s', $alamatIp, $email));
     kirimError(401, 'Email atau password salah');
+}
+
+try {
+    $dataAdmin->hapusLoginGagal($alamatIp, $email);
+} catch (Throwable $e) {
+    catatError($e, 'hapus catatan login gagal');
 }
 
 masukkanAdmin($admin);
