@@ -67,3 +67,14 @@ CREATE TABLE IF NOT EXISTS percobaan_login (
     INDEX idx_percobaan_login_ip (alamat_ip, dicoba_pada),
     INDEX idx_percobaan_login_email (email, dicoba_pada)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS reset_password (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    admin_id BIGINT UNSIGNED NOT NULL,
+    token_hash CHAR(64) NOT NULL UNIQUE,
+    kedaluwarsa_pada DATETIME NOT NULL,
+    dipakai_pada DATETIME NULL,
+    dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_reset_password_admin FOREIGN KEY (admin_id) REFERENCES admin(id) ON DELETE CASCADE,
+    INDEX idx_reset_password_admin (admin_id, dibuat_pada)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -1830,3 +1830,15 @@ body > footer {
         flex: 0 0 auto;
     }
 }
+
+.tautan-bantu {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.tautan-bantu:hover,
+.tautan-bantu:focus-visible {
+    color: var(--accent-gold);
+}

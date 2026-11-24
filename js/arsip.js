@@ -3,6 +3,8 @@ export const endpointSinkron = './api/sinkron.php';
 export const endpointLogin = './api/login.php';
 export const endpointLogout = './api/logout.php';
 export const endpointSaya = './api/saya.php';
+export const endpointLupaPassword = './api/lupa-password.php';
+export const endpointResetPassword = './api/reset-password.php';
 
 const formatTanggalPanjang = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 const formatTanggalPendek = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
