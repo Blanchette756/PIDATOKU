@@ -4,7 +4,11 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Platform pemantauan pidato kenegaraan Presiden Republik Indonesia dan sentimen pasar finansial IHSG serta kurs rupiah.">
     <title>Pidatoku - Pantau Pidato Presiden & Sentimen Pasar</title>
+    <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
+    <link rel="preconnect" href="https://api.frankfurter.dev" crossorigin>
+    <link rel="preload" as="image" href="assets/live-placeholder.jpg" fetchpriority="high">
     <link rel="stylesheet" href="css/styles.css?v=11">
 </head>
 
@@ -47,7 +51,8 @@
                     <h3 class="channel-title" id="stream-title">Memuat pidato terbaru...</h3>
                     <figure class="stream-container" id="stream-container">
                         <img src="assets/live-placeholder.jpg" alt="Siaran pidato Presiden Republik Indonesia"
-                            class="stream-preview" id="stream-preview">
+                            class="stream-preview" id="stream-preview" width="1280" height="720"
+                            fetchpriority="high" decoding="async">
                         <span class="stream-overlay" aria-hidden="true">
                             <svg class="play-icon" viewBox="0 0 24 24" width="64" height="64" aria-hidden="true">
                                 <polygon points="5,3 19,12 5,21"></polygon>
