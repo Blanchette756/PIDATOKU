@@ -3,6 +3,7 @@ Options -Indexes
 RewriteEngine On
 RewriteRule (^|/)\. - [F,L]
 RewriteRule ^(config|data|database|vendor)(/|$) - [F,L]
+RewriteRule \.sql$ - [F,L]
 RewriteRule ^composer\.(json|lock)$ - [F,L]
 
 <IfModule mod_expires.c>

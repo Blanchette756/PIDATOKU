@@ -1,38 +1,73 @@
 # PIDATOKU 🇮🇩
 
-Platform pemantauan sentimen pasar finansial (IHSG dan kurs IDR/USD) terhadap pidato kenegaraan. Dikembangkan untuk praktikum Pemrograman Web, Teknik Komputer, Universitas Borneo Tarakan.
+Platform pemantauan sentimen pasar finansial (IHSG dan kurs IDR/USD) terhadap pidato kenegaraan Presiden RI. Proyek semester individu Pemrograman Web, Teknik Komputer, Universitas Borneo Tarakan.
 
-## Identitas Mahasiswa
-* **Nama:** Rizky Rahmad Dani
-* **NPM:** 2440304001
-* **Program Studi:** Teknik Komputer
-* **Kampus:** Universitas Borneo Tarakan
+* **Deployment Production:** [https://pidatoku.my.id](https://pidatoku.my.id)
+* **Fallback Lokal:** `http://localhost/pidatoku/` (Laragon 5 + PHP 8.4)
 
-## Fitur Halaman Web
-Halaman depan dibangun menggunakan HTML5 semantik dan standar aksesibilitas:
-* Struktur semantik: `<header>`, `<nav>`, `<main>`, `<section>`, `<article>`, `<figure>`, `<aside>`, `<form>`, dan `<footer>`.
-* Aksesibilitas: atribut `lang="id"`, urutan heading rapi (H1 sampai H4), teks `alt` pada gambar, dan label form yang terhubung ke input.
-* Mode pemutar video otomatis dengan layout responsif.
+## 1. Masalah & Pengguna Sasaran
+* **Masalah:** Sulitnya membandingkan momen pidato kenegaraan dengan pergerakan IHSG dan nilai tukar IDR/USD secara ringkas dalam satu tempat.
+* **Pengguna Sasaran:**
+  * **Publik / Pengamat Pasar:** Menonton siaran/rekaman pidato, memantau grafik IHSG & kurs, menelusuri arsip berdasarkan kategori/tahun, serta mengirim masukan.
+  * **Admin:** Mengelola data arsip pidato (CRUD & sinkronisasi YouTube) melalui halaman kelola terproteksi sesi.
 
-## Backend & REST API
-Layanan backend dibangun menggunakan PHP di Laragon 5:
-* **PHP:** Berjalan di PHP 8.4 / 8.3 dengan `declare(strict_types=1);`.
-* **Package Manager:** Composer dengan package `vlucas/phpdotenv`.
-* **Environment:** Pengaturan tersimpan di file `.env` dan `.env.example` (diamankan lewat `.gitignore`).
-* **Endpoint API:**
-  * `GET /api/index.php` : Informasi dasar API (200 OK).
-  * `GET /api/health.php` : Cek status kesehatan server (200 OK).
-  * `GET /api/live-stream.php` : Siaran langsung atau pidato terbaru presiden dari channel Sekretariat Presiden lewat YouTube Data API v3 (200 OK).
-  * `POST /api/live-stream.php` : Input catatan sentimen (201 Created, 400 Bad Request, 422 Unprocessable Content, 405 Method Not Allowed).
+## 2. Fitur Utama & Arsitektur
+* **Frontend:** HTML5 semantik, CSS3 responsif, JavaScript ES6 modular (`js/*.js`) dengan proteksi DOM (`textContent`).
+* **Backend:** REST API PHP (`declare(strict_types=1);`, PHP 8.4 / 8.3), PDO MySQL, dan `vlucas/phpdotenv`.
+* **Integrasi Eksternal:** YouTube Data API v3 (Channel Sekretariat Presiden), Google Sheets CSV (IHSG), dan Frankfurter ECB (Kurs IDR/USD).
+* **Halaman:** `index.html` (Beranda), `arsip.html` (Arsip & Filter Kategori), `login.html`, `lupa-password.html`, `reset-password.html`, `kelola-arsip.html` (Admin).
 
-## Struktur Halaman
-* `/index.html` : Halaman utama pemantauan pidato dan data pasar.
-* `/api/` : Layanan REST API backend.
+## 3. Instalasi & Konfigurasi Lokal (Laragon 5 + PHP 8.4)
+1. Pastikan proyek berada di `C:\laragon\www\pidatoku` dan nyalakan **Apache** + **MySQL** di Laragon 5 (PHP 8.4).
+2. Pasang dependensi Composer:
+   ```bash
+   composer install
+   ```
+3. Salin `.env.example` menjadi `.env`:
+   ```bash
+   copy .env.example .env
+   ```
+4. Lengkapi variabel di `.env`: `APP_URL`, `API_KEY` (YouTube Data API v3), `YOUTUBE_CHANNEL_ID`, `GOOGLE_SHEET_IHSG_CSV`, serta `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`.
+5. Buat database `pidatoku`, lalu import file SQL secara berurutan:
+   ```bash
+   mysql -u root pidatoku < database/schema.sql
+   mysql -u root pidatoku < database/data.sql
+   mysql -u root pidatoku < database/kategori.sql
+   ```
+6. Buat akun admin melalui CLI (tidak menyimpan kredensial mentah di repo):
+   ```bash
+   php database/seed-admin.php "Admin Pidatoku" admin@pidatoku.my.id PasswordKuat123
+   ```
+7. Akses `http://localhost/pidatoku/` dan cek kesehatan API di `http://localhost/pidatoku/api/health.php`.
 
-## Cara Menjalankan
-1. Jalankan Laragon 5 (klik Start All untuk menjalankan Apache dan PHP).
-2. Pastikan folder berada di `C:\laragon\www\pidatoku`.
-3. Jalankan `composer install` jika folder `vendor` belum terpasang.
-4. Salin file setting: `copy .env.example .env`.
-5. Isi `API_KEY` di `.env` dengan API key YouTube Data API v3.
-6. Buka browser dan akses `http://localhost/pidatoku/`.
+## 4. Dokumentasi REST API
+
+| Method | Endpoint | Tujuan | Auth / Role | Request | Response | Status Code |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/api/index.php` | Info dasar & daftar endpoint API | Publik | - | JSON info aplikasi | `200`, `405` |
+| `GET` | `/api/health.php` | Cek status server & koneksi MySQL | Publik | - | JSON status PHP & DB | `200`, `405`, `503` |
+| `GET` | `/api/live-stream.php` | Ambil siaran langsung / rekaman terbaru | Publik | - | JSON metadata video | `200`, `405` |
+| `POST` | `/api/live-stream.php` | Simpan catatan sentimen publik | Publik | JSON catatan | JSON konfirmasi | `201`, `400`, `422`, `405` |
+| `GET` | `/api/ihsg.php` | Riwayat grafik IHSG (120 hari) | Publik | - | JSON titik riwayat IHSG | `200`, `405`, `502` |
+| `GET` | `/api/pasar.php` | Data IHSG & kurs di sekitar tanggal pidato | Publik | Query `?tanggal=YYYY-MM-DD` | JSON pasar & sumber | `200`, `400`, `405`, `500` |
+| `GET` | `/api/pidato.php` | Daftar arsip (cari, filter, pagination) / detail | Publik | Query `q`, `tahun`, `kategori`, `urutan`, `halaman`, `id` | JSON daftar/detail pidato | `200`, `400`, `404`, `500` |
+| `POST` | `/api/pidato.php` | Tambah arsip pidato baru | Admin (Sesi) | JSON `tautan_video`, `kategori` | JSON data tersimpan | `201`, `400`, `401`, `409`, `422` |
+| `PATCH` | `/api/pidato.php?id={id}` | Perbarui data pidato | Admin (Sesi) | JSON field yang diubah | JSON data terbaru | `200`, `400`, `401`, `404`, `422` |
+| `DELETE` | `/api/pidato.php?id={id}` | Hapus arsip pidato | Admin (Sesi) | Query `?id={id}` | JSON pesan sukses | `200`, `400`, `401`, `404` |
+| `POST` | `/api/sinkron.php` | Sinkronisasi arsip terbaru dari YouTube | Admin (Sesi) | - | JSON ringkasan sinkron | `200`, `401`, `405`, `502`, `503` |
+| `POST` | `/api/masukan.php` | Kirim masukan pengguna | Publik | JSON `nama`, `email`, `pesan` | JSON status tersimpan | `201`, `400`, `422`, `405` |
+| `POST` | `/api/login.php` | Autentikasi admin + rate limit | Publik | JSON `email`, `password` | JSON profil admin & cookie sesi | `200`, `400`, `401`, `422`, `429` |
+| `GET` | `/api/saya.php` | Cek sesi admin aktif | Admin (Sesi) | - | JSON profil admin | `200`, `401`, `405` |
+| `POST` | `/api/logout.php` | Akhiri sesi admin | Admin (Sesi) | - | JSON pesan logout | `200`, `405` |
+| `POST` | `/api/lupa-password.php` | Kirim tautan reset password (anti-enumerasi) | Publik | JSON `email` | JSON pesan generik | `200`, `400`, `422`, `502`, `503` |
+| `POST` | `/api/reset-password.php` | Ganti password dengan token sekali pakai | Publik | JSON `token`, `password`, `konfirmasi_password` | JSON konfirmasi | `200`, `400`, `422`, `500` |
+
+## 5. Keamanan, Pengujian & Deployment
+* **Keamanan:** Prepared statements PDO di seluruh query, `password_hash`/`password_verify`, session cookie `HttpOnly` + `SameSite=Lax` + idle timeout 30 menit, rate-limit login (`percobaan_login`), token reset SHA-256 sekali pakai (kedaluwarsa 30 menit) dengan respons anti-enumerasi, `display_errors = 0`, serta blokir folder sensitif & file `.sql` di `.htaccess`.
+* **Pengujian & Audit:** Seluruh endpoint diverifikasi mengembalikan JSON terstruktur (`400`/`401`/`405`/`422`), alur UI/CRUD & autentikasi diuji pada Laragon lokal dan `https://pidatoku.my.id`, serta optimasi aset/cache & meta SEO diterapkan.
+* **Fallback Demo Lokal:** Jika koneksi eksternal/production terganggu saat demo, jalankan Laragon 5 + import `database/schema.sql`, `database/data.sql`, dan `database/kategori.sql` lalu akses `http://localhost/pidatoku/`.
+
+## 6. Kontributor & AI Usage Disclosure
+* **Kontributor:** Rizky Rahmad Dani (NPM: `2440304001`) — Program Studi Teknik Komputer, Universitas Borneo Tarakan.
+* **AI Usage Disclosure:** AI digunakan terbatas sebagai asisten untuk penelaahan *code review*, perapihan struktur dokumentasi `README.md`, dan verifikasi teknis; seluruh implementasi, pengujian, dan keputusan akhir diverifikasi oleh mahasiswa.
+* **Sumber Aset & Data:** YouTube Sekretariat Presiden, Google Finance (IHSG), dan Frankfurter ECB (Kurs IDR/USD).
