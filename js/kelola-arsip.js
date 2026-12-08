@@ -11,13 +11,7 @@ import {
     endpointLogout
 } from './arsip.js';
 
-const endpointMasukan = './api/masukan.php';
 const jumlahPerHalaman = 10;
-const labelKategoriMasukan = {
-    fitur: 'Permintaan Fitur',
-    bug: 'Laporan Bug',
-    kerjasama: 'Kerja Sama'
-};
 const polaTautanYoutube = /^(?:[A-Za-z0-9_-]{11}|(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|live\/|embed\/|shorts\/)|youtu\.be\/)[A-Za-z0-9_-]{11}(?:[?&#/].*)?)$/;
 
 const elemen = {
@@ -46,12 +40,7 @@ const elemen = {
     infoJumlah: document.getElementById('info-jumlah'),
     pagination: document.getElementById('pagination'),
     dialogHapus: document.getElementById('dialog-hapus'),
-    teksDialogHapus: document.getElementById('teks-dialog-hapus'),
-    formFilterMasukan: document.getElementById('form-filter-masukan'),
-    filterMasukan: document.getElementById('filter-kategori-masukan'),
-    isiTabelMasukan: document.getElementById('isi-tabel-masukan'),
-    infoJumlahMasukan: document.getElementById('info-jumlah-masukan'),
-    paginationMasukan: document.getElementById('pagination-masukan')
+    teksDialogHapus: document.getElementById('teks-dialog-hapus')
 };
 
 const state = {
@@ -62,9 +51,7 @@ const state = {
     pidatoDiubah: null,
     pidatoDihapus: null,
     sedangMenyimpan: false,
-    tahunTerisi: false,
-    halamanMasukan: 1,
-    kategoriMasukan: ''
+    tahunTerisi: false
 };
 
 function tampilkanNotifikasi(pesan, jenis = 'sukses') {
@@ -181,55 +168,6 @@ async function muatDaftar() {
         elemen.infoJumlah.textContent = '';
     } finally {
         elemen.isiTabel.removeAttribute('aria-busy');
-    }
-}
-
-function barisMasukan(masukan) {
-    return buatElemen('tr', { 'data-id': masukan.id }, [
-        buatElemen('td', { 'data-label': 'Tanggal' },
-            buatElemen('time', { datetime: masukan.created_at.replace(' ', 'T'), teks: formatTanggal(masukan.created_at, true) })),
-        buatElemen('td', { 'data-label': 'Pengirim' }, [
-            buatElemen('span', { kelas: 'masukan-nama', teks: masukan.nama_lengkap }),
-            buatElemen('span', { kelas: 'masukan-email', teks: masukan.email })
-        ]),
-        buatElemen('td', { 'data-label': 'Kategori' },
-            buatElemen('span', { kelas: 'speech-badge', teks: labelKategoriMasukan[masukan.kategori] ?? masukan.kategori })),
-        buatElemen('td', { 'data-label': 'Pesan', kelas: 'kolom-pesan', teks: masukan.detail_pesan })
-    ]);
-}
-
-async function muatMasukan() {
-    const parameter = new URLSearchParams({ halaman: state.halamanMasukan, per_halaman: jumlahPerHalaman });
-    if (state.kategoriMasukan) parameter.set('kategori', state.kategoriMasukan);
-
-    elemen.isiTabelMasukan.setAttribute('aria-busy', 'true');
-
-    try {
-        const hasil = await panggilApi(`${endpointMasukan}?${parameter}`);
-        const { total_data: totalData, total_halaman: totalHalaman } = hasil.halaman;
-
-        const awal = totalData === 0 ? 0 : (state.halamanMasukan - 1) * jumlahPerHalaman + 1;
-        const akhir = Math.min(state.halamanMasukan * jumlahPerHalaman, totalData);
-        elemen.infoJumlahMasukan.textContent = `Menampilkan ${awal}–${akhir} dari ${totalData} masukan`;
-
-        elemen.isiTabelMasukan.replaceChildren(...(hasil.data.length > 0
-            ? hasil.data.map(barisMasukan)
-            : [buatElemen('tr', {}, buatElemen('td', { colspan: 4, kelas: 'tabel-kosong', teks: 'Belum ada masukan pengguna.' }))]));
-
-        tampilkanPagination(elemen.paginationMasukan, state.halamanMasukan, totalHalaman, halaman => {
-            state.halamanMasukan = halaman;
-            muatMasukan();
-        });
-    } catch (error) {
-        if (error.status === 401) {
-            location.replace('login.html');
-            return;
-        }
-        elemen.isiTabelMasukan.replaceChildren(buatElemen('tr', {},
-            buatElemen('td', { colspan: 4, kelas: 'tabel-kosong', teks: `Gagal memuat masukan: ${error.message}` })));
-        elemen.infoJumlahMasukan.textContent = '';
-    } finally {
-        elemen.isiTabelMasukan.removeAttribute('aria-busy');
     }
 }
 
@@ -409,12 +347,6 @@ elemen.tahun.addEventListener('change', () => {
 });
 
 elemen.formFilter.addEventListener('submit', peristiwa => peristiwa.preventDefault());
-elemen.formFilterMasukan.addEventListener('submit', peristiwa => peristiwa.preventDefault());
-elemen.filterMasukan.addEventListener('change', () => {
-    state.kategoriMasukan = elemen.filterMasukan.value;
-    state.halamanMasukan = 1;
-    muatMasukan();
-});
 elemen.form.addEventListener('submit', simpanForm);
 elemen.tombolBatal.addEventListener('click', () => aturMode(null));
 elemen.dialogHapus.addEventListener('close', hapusPidato);
@@ -443,6 +375,6 @@ if (admin === null) {
     elemen.namaAdmin.textContent = admin.nama;
     elemen.utama.hidden = false;
     aturMode(null);
-    await Promise.all([muatDaftar(), muatMasukan()]);
+    await muatDaftar();
     sinkronOtomatis(muatDaftar, tampilkanStatusSinkron);
 }

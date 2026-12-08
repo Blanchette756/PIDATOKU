@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Masukan Pengguna - Pidatoku</title>
+    <link rel="stylesheet" href="css/styles.css?v=12">
+</head>
+
+<body>
+
+    <aside class="ticker-bar" role="status">
+        <span class="ticker-badge">KELOLA ARSIP</span>
+        <span class="ticker-title">PUSAT DATA FINANSIAL PRESIDEN</span>
+        <p class="ticker-marquee" aria-hidden="true">
+            <span>Arsip pidato tersinkron otomatis dari YouTube Sekretariat Presiden | Dampak IHSG dan kurs dihitung otomatis</span>
+        </p>
+    </aside>
+
+    <header>
+        <nav class="container nav-wrapper" aria-label="Navigasi Utama">
+            <hgroup class="brand">
+                <h1>Pidatoku</h1>
+                <p class="tagline">Platform Pantau Pidato & Sentimen Finansial</p>
+            </hgroup>
+            <ul>
+                <li><a href="index.html#live-monitor">Monitor Langsung</a></li>
+                <li><a href="arsip.html">Arsip Data</a></li>
+                <li><a href="index.html#kontak">Beri Masukan</a></li>
+                <li><a href="kelola-arsip.html">Kelola Arsip</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main id="main" class="container" hidden>
+
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="index.html">Beranda</a>
+            <span aria-hidden="true">/</span>
+            <a href="kelola-arsip.html">Kelola Arsip</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Masukan Pengguna</span>
+        </nav>
+
+        <h2 class="page-title">Masukan Pengguna</h2>
+        <p class="section-desc">Daftar saran fitur, laporan bug, dan permintaan kerja sama yang dikirim pengguna melalui formulir beranda.</p>
+
+        <aside class="sesi-admin">
+            <p>Masuk sebagai <strong id="nama-admin"></strong></p>
+            <a href="kelola-arsip.html" class="btn btn-ghost">Kelola Arsip</a>
+            <button type="button" class="btn btn-ghost" id="tombol-keluar">Keluar</button>
+        </aside>
+
+        <section class="card" aria-labelledby="judul-masukan">
+            <header class="kelola-tabel-header">
+                <h3 id="judul-masukan" class="kelola-card-title">Daftar Masukan</h3>
+                <p class="kelola-jumlah" id="info-jumlah-masukan" aria-live="polite">Memuat...</p>
+            </header>
+
+            <form class="kelola-masukan-toolbar" id="form-filter-masukan">
+                <label class="visually-hidden" for="filter-kategori-masukan">Kategori masukan</label>
+                <select id="filter-kategori-masukan" name="kategori">
+                    <option value="">Semua kategori</option>
+                    <option value="fitur">Permintaan Fitur</option>
+                    <option value="bug">Laporan Bug</option>
+                    <option value="kerjasama">Kerja Sama</option>
+                </select>
+            </form>
+
+            <section class="tabel-wrapper">
+                <table class="tabel-pidato">
+                    <thead>
+                        <tr>
+                            <th scope="col">Tanggal</th>
+                            <th scope="col">Pengirim</th>
+                            <th scope="col">Kategori</th>
+                            <th scope="col">Pesan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="isi-tabel-masukan">
+                        <tr>
+                            <td colspan="4" class="tabel-kosong">Memuat data masukan...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <nav class="pagination" id="pagination-masukan" aria-label="Halaman daftar masukan"></nav>
+        </section>
+
+    </main>
+
+    <footer>
+        <section class="container footer-content">
+            <p>&copy; 2026 Pidatoku. Mata Kuliah Pemrograman Web.</p>
+            <ul class="footer-links">
+                <li><a href="#main">Kembali ke Atas</a></li>
+                <li><a href="https://github.com/Blanchette756/PIDATOKU" target="_blank"
+                        rel="noopener noreferrer">Repositori GitHub</a></li>
+            </ul>
+        </section>
+    </footer>
+
+    <script type="module" src="js/masukan-pengguna.js?v=1"></script>
+</body>
+
+</html>
