@@ -296,11 +296,11 @@ final class DataPidato
     {
         $stmt = $this->pdo->prepare(
             'INSERT INTO dampak_pasar (pidato_id, indikator, kode_mata_uang, perubahan, satuan, status_pasar, dicatat_pada)
-             VALUES (:pidato_id, :indikator, :kode_mata_uang, :perubahan, :satuan, :status_pasar, :dicatat_pada) AS baru
+             VALUES (:pidato_id, :indikator, :kode_mata_uang, :perubahan, :satuan, :status_pasar, :dicatat_pada)
              ON DUPLICATE KEY UPDATE
-                perubahan = baru.perubahan,
-                status_pasar = baru.status_pasar,
-                dicatat_pada = baru.dicatat_pada'
+                perubahan = :perubahan_baru,
+                status_pasar = :status_pasar_baru,
+                dicatat_pada = :dicatat_pada_baru'
         );
 
         foreach (['IHSG' => ['kode' => null, 'satuan' => 'persen'], 'KURS' => ['kode' => 'USD', 'satuan' => 'poin']] as $indikator => $info) {
@@ -311,7 +311,10 @@ final class DataPidato
                 'perubahan' => $dampak[$indikator]['perubahan'],
                 'satuan' => $info['satuan'],
                 'status_pasar' => $dampak[$indikator]['status_pasar'],
-                'dicatat_pada' => $dampak[$indikator]['dicatat_pada']
+                'dicatat_pada' => $dampak[$indikator]['dicatat_pada'],
+                'perubahan_baru' => $dampak[$indikator]['perubahan'],
+                'status_pasar_baru' => $dampak[$indikator]['status_pasar'],
+                'dicatat_pada_baru' => $dampak[$indikator]['dicatat_pada']
             ]);
         }
     }

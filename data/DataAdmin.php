@@ -20,13 +20,15 @@ final class DataAdmin
     {
         $stmt = $this->pdo->prepare(
             'INSERT INTO admin (nama, email, password_hash)
-             VALUES (:nama, :email, :password_hash) AS baru
-             ON DUPLICATE KEY UPDATE nama = baru.nama, password_hash = baru.password_hash'
+             VALUES (:nama, :email, :password_hash)
+             ON DUPLICATE KEY UPDATE nama = :nama_baru, password_hash = :password_hash_baru'
         );
         $stmt->execute([
             'nama' => $nama,
             'email' => $email,
-            'password_hash' => $passwordHash
+            'password_hash' => $passwordHash,
+            'nama_baru' => $nama,
+            'password_hash_baru' => $passwordHash
         ]);
     }
 

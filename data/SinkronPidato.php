@@ -10,7 +10,7 @@ final class SinkronPidato
     public const AWAL_ARSIP = '2024-10-01';
     private const JEDA_SINKRON_DETIK = 600;
     private const HALAMAN_ARSIP_PER_SINKRON = 4;
-    private const BATAS_PERBARUI_PASAR = 40;
+    private const BATAS_PERBARUI_PASAR = 100;
     private const BATAS_LENGKAPI_KATEGORI = 300;
 
     public function __construct(
@@ -32,7 +32,7 @@ final class SinkronPidato
             $status = $this->bacaStatus();
 
             if ($status['arsip_lengkap'] && time() - $status['terakhir'] < self::JEDA_SINKRON_DETIK) {
-                return $this->hasil('dilewati', 0, 0, $status, $this->lengkapiKategori());
+                return $this->hasil('dilewati', 0, $this->perbaruiDataPasar(), $status, $this->lengkapiKategori());
             }
 
             $ditambahkan = $this->ambilHalaman(null)['ditambahkan'];
