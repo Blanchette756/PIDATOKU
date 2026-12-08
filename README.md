@@ -62,12 +62,29 @@ Platform pemantauan sentimen pasar finansial (IHSG dan kurs IDR/USD) terhadap pi
 | `POST` | `/api/lupa-password.php` | Kirim tautan reset password (anti-enumerasi) | Publik | JSON `email` | JSON pesan generik | `200`, `400`, `422`, `502`, `503` |
 | `POST` | `/api/reset-password.php` | Ganti password dengan token sekali pakai | Publik | JSON `token`, `password`, `konfirmasi_password` | JSON konfirmasi | `200`, `400`, `422`, `500` |
 
-## 5. Keamanan, Pengujian & Deployment
+## 5. User Guide Singkat
+* **Pengguna Publik:**
+  1. Buka `https://pidatoku.my.id` (atau `http://localhost/pidatoku/`) untuk menonton siaran/rekaman pidato dan memantau grafik IHSG & kurs IDR/USD.
+  2. Buka `arsip.html` untuk mencari pidato, memfilter berdasarkan tahun/kategori, dan melihat data pasar di sekitar tanggal pidato.
+  3. Gunakan form masukan di beranda untuk mengirim umpan balik.
+* **Admin:**
+  1. Masuk melalui `login.html` (jika lupa kata sandi, gunakan `lupa-password.html` untuk menerima tautan reset ke `reset-password.html`).
+  2. Kelola data arsip pidato (tambah, ubah, hapus, dan sinkronisasi YouTube) di `kelola-arsip.html`.
+
+## 6. Keamanan, Pengujian (Before–After) & Deployment
 * **Keamanan:** Prepared statements PDO di seluruh query, `password_hash`/`password_verify`, session cookie `HttpOnly` + `SameSite=Lax` + idle timeout 30 menit, rate-limit login (`percobaan_login`), token reset SHA-256 sekali pakai (kedaluwarsa 30 menit) dengan respons anti-enumerasi, `display_errors = 0`, serta blokir folder sensitif & file `.sql` di `.htaccess`.
-* **Pengujian & Audit:** Seluruh endpoint diverifikasi mengembalikan JSON terstruktur (`400`/`401`/`405`/`422`), alur UI/CRUD & autentikasi diuji pada Laragon lokal dan `https://pidatoku.my.id`, serta optimasi aset/cache & meta SEO diterapkan.
+* **Security & Testing Evidence (Before–After):**
+
+| Aspek | Before | After |
+| :--- | :--- | :--- |
+| Proteksi `.sql` | `.htaccess` hanya memblokir folder `database/` | Ditambah `RewriteRule \.sql$ - [F,L]` agar seluruh file `.sql` diblokir eksplisit (`403 Forbidden`) |
+| Dokumentasi API | `README.md` baru mencatat 4 endpoint awal | 13 endpoint aktual terdokumentasi lengkap dengan method, auth, request/response, & status code |
+| Keamanan Auth & Reset | Diperiksa saat *code review* | Terverifikasi anti-enumerasi (`lupa-password.php`), token SHA-256 sekali pakai, & `wajibAdmin()` di endpoint tulis |
+| Uji Regresi & Audit | Uji parsial per modul | Endpoint mengembalikan JSON terstruktur (`200`/`400`/`401`/`405`/`422`), aktif di `https://pidatoku.my.id` & Laragon lokal |
+
 * **Fallback Demo Lokal:** Jika koneksi eksternal/production terganggu saat demo, jalankan Laragon 5 + import `database/schema.sql`, `database/data.sql`, dan `database/kategori.sql` lalu akses `http://localhost/pidatoku/`.
 
-## 6. Kontributor & AI Usage Disclosure
+## 7. Kontributor & AI Usage Disclosure
 * **Kontributor:** Rizky Rahmad Dani (NPM: `2440304001`) — Program Studi Teknik Komputer, Universitas Borneo Tarakan.
-* **AI Usage Disclosure:** AI digunakan terbatas sebagai asisten untuk penelaahan *code review*, perapihan struktur dokumentasi `README.md`, dan verifikasi teknis; seluruh implementasi, pengujian, dan keputusan akhir diverifikasi oleh mahasiswa.
+* **AI Usage Disclosure:** Seluruh kode aplikasi ditulis dan dikelola oleh mahasiswa. AI hanya digunakan sebagai alat bantu validasi dan perapihan dokumentasi; rincian tercatat di [AI_USAGE_LOG.md](AI_USAGE_LOG.md).
 * **Sumber Aset & Data:** YouTube Sekretariat Presiden, Google Finance (IHSG), dan Frankfurter ECB (Kurs IDR/USD).
