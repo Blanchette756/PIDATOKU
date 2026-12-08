@@ -10,9 +10,9 @@ import {
 const endpointMasukan = './api/masukan.php';
 const jumlahPerHalaman = 10;
 const labelKategoriMasukan = {
-    fitur: 'Permintaan Fitur',
-    bug: 'Laporan Bug',
-    kerjasama: 'Kerja Sama'
+    fitur: 'Permintaan Integrasi Data Baru',
+    bug: 'Laporan Masalah Tampilan',
+    kerjasama: 'Analisis Sentimen Data'
 };
 
 const elemen = {

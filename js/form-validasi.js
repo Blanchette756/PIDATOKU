@@ -1,5 +1,12 @@
 const DRAFT_KEY = 'pidatoku.draftMasukan';
 const FIELD_IDS = ['nama_lengkap', 'email_pengguna', 'kategori_masukan', 'detail_pesan'];
+const ENDPOINT_MASUKAN = './api/masukan.php';
+const PETA_FIELD_SERVER = {
+    nama_lengkap: 'nama_lengkap',
+    email: 'email_pengguna',
+    kategori: 'kategori_masukan',
+    detail_pesan: 'detail_pesan'
+};
 
 function normalisasiInput(data) {
     return {
@@ -150,7 +157,7 @@ export function inisialisasiFormValidasi() {
         input.addEventListener('input', simpanDraft);
     });
 
-    form.addEventListener('submit', peristiwa => {
+    form.addEventListener('submit', async peristiwa => {
         peristiwa.preventDefault();
 
         const mentah = {
@@ -170,10 +177,60 @@ export function inisialisasiFormValidasi() {
             return;
         }
 
-        hapusDraft();
-        bersihkanFormulir(form);
+        const tombolKirim = form.querySelector('button[type="submit"]');
+        const teksAsli = tombolKirim?.textContent ?? 'Kirim Masukan';
+        if (tombolKirim) {
+            tombolKirim.disabled = true;
+            tombolKirim.textContent = 'Mengirim...';
+        }
 
-        console.log('Data terkirim:', bersih);
-        alert('Masukan berhasil dikirim. Terima kasih!');
+        try {
+            const respons = await fetch(ENDPOINT_MASUKAN, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    nama_lengkap: bersih.nama,
+                    email: bersih.email,
+                    kategori: bersih.kategori,
+                    detail_pesan: bersih.pesan
+                })
+            });
+
+            const hasil = await respons.json().catch(() => null);
+
+            if (!respons.ok) {
+                if (hasil?.aturan && typeof hasil.aturan === 'object') {
+                    const errorServer = {};
+                    Object.entries(hasil.aturan).forEach(([kunci, pesan]) => {
+                        errorServer[PETA_FIELD_SERVER[kunci] ?? kunci] = pesan;
+                    });
+                    tampilkanError(errorServer);
+                }
+                throw new Error(hasil?.pesan || `Gagal mengirim masukan (HTTP ${respons.status})`);
+            }
+
+            hapusDraft();
+            bersihkanFormulir(form);
+
+            const indikator = document.getElementById('draft-status');
+            if (indikator) {
+                indikator.textContent = 'Masukan berhasil dikirim dan tersimpan.';
+                indikator.className = 'draft-indicator draft-tersimpan';
+            }
+        } catch (error) {
+            const indikator = document.getElementById('draft-status');
+            if (indikator) {
+                indikator.textContent = error.message || 'Gagal mengirim masukan.';
+                indikator.className = 'draft-indicator';
+            }
+        } finally {
+            if (tombolKirim) {
+                tombolKirim.disabled = false;
+                tombolKirim.textContent = teksAsli;
+            }
+        }
     });
 }

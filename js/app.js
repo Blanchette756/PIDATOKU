@@ -1,5 +1,5 @@
 import { formatAngka, filterPidatoByKategori, hitungRataRataIHSG } from './utils.js';
-import { inisialisasiFormValidasi } from './form-validasi.js';
+import { inisialisasiFormValidasi } from './form-validasi.js?v=2';
 import { gambarGrafikIHSG } from './grafik-ihsg.js';
 
 const endpointFrankfurter = 'https://api.frankfurter.dev/v2';
