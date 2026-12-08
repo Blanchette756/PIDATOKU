@@ -22,4 +22,35 @@ final class DataMasukan
 
         return (int) $this->pdo->lastInsertId();
     }
+
+    public function daftar(int $halaman, int $perHalaman, ?string $kategori = null): array
+    {
+        $syarat = $kategori !== null ? 'WHERE kategori = :kategori' : '';
+
+        $stmtJumlah = $this->pdo->prepare("SELECT COUNT(*) FROM masukan {$syarat}");
+        if ($kategori !== null) {
+            $stmtJumlah->bindValue('kategori', $kategori);
+        }
+        $stmtJumlah->execute();
+        $total = (int) $stmtJumlah->fetchColumn();
+
+        $offset = ($halaman - 1) * $perHalaman;
+        $stmt = $this->pdo->prepare(
+            "SELECT id, nama_lengkap, email, kategori, detail_pesan, created_at
+             FROM masukan {$syarat}
+             ORDER BY created_at DESC, id DESC
+             LIMIT :batas OFFSET :lewati"
+        );
+        if ($kategori !== null) {
+            $stmt->bindValue('kategori', $kategori);
+        }
+        $stmt->bindValue('batas', $perHalaman, PDO::PARAM_INT);
+        $stmt->bindValue('lewati', $offset, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return [
+            'data' => $stmt->fetchAll(),
+            'total' => $total
+        ];
+    }
 }

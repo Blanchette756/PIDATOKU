@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Kelola Arsip - Pidatoku</title>
-    <link rel="stylesheet" href="css/styles.css?v=11">
+    <link rel="stylesheet" href="css/styles.css?v=12">
 </head>
 
 <body>
@@ -149,6 +149,43 @@
 
         </section>
 
+        <section class="card kelola-masukan-card" aria-labelledby="judul-masukan">
+            <header class="kelola-tabel-header">
+                <h3 id="judul-masukan" class="kelola-card-title">Masukan Pengguna</h3>
+                <p class="kelola-jumlah" id="info-jumlah-masukan" aria-live="polite">Memuat...</p>
+            </header>
+
+            <form class="kelola-masukan-toolbar" id="form-filter-masukan">
+                <label class="visually-hidden" for="filter-kategori-masukan">Kategori masukan</label>
+                <select id="filter-kategori-masukan" name="kategori">
+                    <option value="">Semua kategori</option>
+                    <option value="fitur">Permintaan Fitur</option>
+                    <option value="bug">Laporan Bug</option>
+                    <option value="kerjasama">Kerja Sama</option>
+                </select>
+            </form>
+
+            <section class="tabel-wrapper">
+                <table class="tabel-pidato">
+                    <thead>
+                        <tr>
+                            <th scope="col">Tanggal</th>
+                            <th scope="col">Pengirim</th>
+                            <th scope="col">Kategori</th>
+                            <th scope="col">Pesan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="isi-tabel-masukan">
+                        <tr>
+                            <td colspan="4" class="tabel-kosong">Memuat data masukan...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <nav class="pagination" id="pagination-masukan" aria-label="Halaman daftar masukan"></nav>
+        </section>
+
         <dialog class="dialog-konfirmasi" id="dialog-hapus" aria-labelledby="judul-dialog-hapus">
             <form method="dialog">
                 <h3 id="judul-dialog-hapus">Hapus pidato ini?</h3>
@@ -175,7 +212,7 @@
         </section>
     </footer>
 
-    <script type="module" src="js/kelola-arsip.js?v=3"></script>
+    <script type="module" src="js/kelola-arsip.js?v=4"></script>
 </body>
 
 </html>

@@ -1055,6 +1055,44 @@ body > footer {
     color: var(--text-muted);
 }
 
+.kelola-masukan-card {
+    margin-top: 1.5rem;
+}
+
+.kelola-masukan-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 1rem;
+}
+
+.kelola-masukan-toolbar select {
+    min-height: 2.75rem;
+    padding: 0.6rem 0.75rem;
+    background-color: #121416;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+}
+
+.masukan-nama {
+    display: block;
+    font-weight: 600;
+}
+
+.masukan-email {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    word-break: break-all;
+}
+
+.kolom-pesan {
+    white-space: pre-wrap;
+    word-break: break-word;
+    min-width: 16rem;
+    line-height: 1.5;
+}
+
 .pagination {
     display: flex;
     flex-wrap: wrap;
@@ -1168,12 +1206,19 @@ body > footer {
         font-size: 0.78rem;
     }
 
-    .tabel-pidato td.kolom-judul {
+    .tabel-pidato td.kolom-judul,
+    .tabel-pidato td.kolom-pesan {
         display: block;
     }
 
-    .tabel-pidato td.kolom-judul::before {
+    .tabel-pidato td.kolom-judul::before,
+    .tabel-pidato td.kolom-pesan::before {
         display: none;
+    }
+
+    .kolom-pesan {
+        min-width: 0;
+        padding-top: 0.35rem;
     }
 
     .kolom-aksi {
