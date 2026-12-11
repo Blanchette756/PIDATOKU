@@ -70,35 +70,17 @@ textarea:focus-visible {
 }
 
 .ticker-bar {
-    min-height: 2.5rem;
-    background-color: #141619;
+    min-height: 2.35rem;
+    background-color: #111316;
     border-bottom: 1px solid var(--border);
     display: flex;
-    align-items: stretch;
+    align-items: center;
     overflow: hidden;
     font-size: 0.72rem;
-    white-space: nowrap;
-}
-
-.ticker-badge {
-    display: inline-flex;
-    align-items: center;
-    flex-shrink: 0;
-    background-color: var(--brand);
-    color: #ffffff;
-    font-weight: 700;
-    padding: 0.45rem 0.9rem;
-    letter-spacing: 0.04em;
-}
-
-.ticker-title {
-    display: inline-flex;
-    align-items: center;
-    flex-shrink: 0;
-    background-color: #202327;
-    color: var(--accent-gold);
     font-weight: 600;
-    padding: 0.45rem 0.9rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
 }
 
 .ticker-marquee {
@@ -106,17 +88,17 @@ textarea:focus-visible {
     min-width: 0;
     display: flex;
     align-items: center;
-    color: var(--text-muted);
+    color: #e6e8ec;
     overflow: hidden;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 2rem, #000 calc(100% - 2rem), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 2rem, #000 calc(100% - 2rem), transparent);
 }
 
 .ticker-track {
     display: flex;
     width: max-content;
     will-change: transform;
-    animation: ticker-jalan 28s linear infinite;
+    animation: ticker-jalan 32s linear infinite;
 }
 
 .ticker-bar:hover .ticker-track {
@@ -133,7 +115,14 @@ textarea:focus-visible {
     display: inline-flex;
     align-items: center;
     flex-shrink: 0;
-    padding-right: 3.5rem;
+}
+
+.ticker-item::after {
+    content: "\2022";
+    color: var(--accent-gold);
+    margin-inline: 1.4rem;
+    font-size: 0.85rem;
+    line-height: 1;
 }
 
 @keyframes ticker-jalan {
@@ -844,10 +833,6 @@ body > footer {
 
     .container {
         width: min(100% - 1.5rem, 78rem);
-    }
-
-    .ticker-title {
-        display: none;
     }
 
     .ticker-marquee {
