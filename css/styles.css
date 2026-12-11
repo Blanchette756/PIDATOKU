@@ -116,7 +116,7 @@ textarea:focus-visible {
     display: flex;
     width: max-content;
     will-change: transform;
-    animation: ticker-jalan 45s linear infinite;
+    animation: ticker-jalan 28s linear infinite;
 }
 
 .ticker-bar:hover .ticker-track {
@@ -155,6 +155,19 @@ body > header {
     background-color: rgba(25, 27, 30, 0.92);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.28s ease, box-shadow 0.28s ease;
+    will-change: transform;
+}
+
+body > header.header-tersembunyi {
+    transform: translate3d(0, -100%, 0);
+    box-shadow: none;
+}
+
+body > header.header-tersembunyi:focus-within {
+    transform: translate3d(0, 0, 0);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
 }
 
@@ -1716,34 +1729,8 @@ body > footer {
 
 @media (prefers-reduced-motion: reduce) {
     .garis-memuat,
-    .kartu-memuat .thumb,
-    .ticker-track {
+    .kartu-memuat .thumb {
         animation: none;
-    }
-
-    .ticker-marquee {
-        padding: 0.45rem 1rem;
-        -webkit-mask-image: none;
-        mask-image: none;
-    }
-
-    .ticker-track,
-    .ticker-group {
-        width: 100%;
-        min-width: 0;
-    }
-
-    .ticker-group + .ticker-group,
-    .ticker-item + .ticker-item {
-        display: none;
-    }
-
-    .ticker-item {
-        display: block;
-        max-width: 100%;
-        padding-right: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
     }
 }
 
