@@ -359,7 +359,6 @@ function inisialisasiPlayerSiaran() {
     const tombolPlay = document.getElementById('btn-play-stream');
     const tombolPindah = document.getElementById('btn-switch-stream');
     const elemenSiaran = {
-        tickerBadge: document.getElementById('ticker-badge'),
         badge: document.getElementById('stream-badge'),
         judul: document.getElementById('stream-title'),
         pratinjau: document.getElementById('stream-preview'),
@@ -383,7 +382,6 @@ function inisialisasiPlayerSiaran() {
             timeZone: 'Asia/Jakarta'
         });
 
-        elemenSiaran.tickerBadge.textContent = data.badge;
         elemenSiaran.badge.textContent = data.badge;
         elemenSiaran.badge.classList.toggle('live', data.is_live);
         elemenSiaran.badge.classList.toggle('realtime', !data.is_live);

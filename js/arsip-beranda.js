@@ -3,8 +3,7 @@ import {
     buatElemen,
     buatKartuPidato,
     buatKartuMemuat,
-    panggilApi,
-    sinkronOtomatis
+    panggilApi
 } from './arsip.js';
 
 const jumlahKartu = 4;
@@ -27,5 +26,4 @@ if (wadah) {
     wadah.setAttribute('aria-busy', 'true');
     wadah.replaceChildren(...buatKartuMemuat(jumlahKartu));
     await muatArsipTerbaru();
-    sinkronOtomatis(muatArsipTerbaru);
 }

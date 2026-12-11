@@ -9,8 +9,7 @@ import {
     buatKartuPidato,
     buatKartuMemuat,
     tampilkanPagination,
-    panggilApi,
-    sinkronOtomatis
+    panggilApi
 } from './arsip.js';
 import { gambarGrafikIHSG } from './grafik-ihsg.js';
 
@@ -422,8 +421,3 @@ elemen.cari.value = state.kataKunci;
 elemen.urutan.value = state.urutan;
 
 await Promise.all([muatPemutarAwal(), muatDaftar()]);
-
-sinkronOtomatis(async () => {
-    await muatDaftar();
-    if (!state.putar && elemen.tombolPutar.disabled === false) await muatPidatoTerbaru();
-});
