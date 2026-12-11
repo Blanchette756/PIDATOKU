@@ -4,17 +4,50 @@ function inisialisasiHeaderScroll() {
 
     const batasSelisih = 8;
     const zonaAtasKursor = 48;
+    const jedaSembunyi = 2000;
     let posisiTerakhir = Math.max(window.scrollY, 0);
     let sedangDijadwalkan = false;
     let kursorDiAtas = false;
+    let pengaturWaktu = null;
+
+    function diPuncakHalaman() {
+        return Math.max(window.scrollY, 0) <= header.offsetHeight + 24;
+    }
+
+    function batalkanJadwalSembunyi() {
+        if (pengaturWaktu !== null) {
+            window.clearTimeout(pengaturWaktu);
+            pengaturWaktu = null;
+        }
+    }
+
+    function sembunyikanHeader() {
+        batalkanJadwalSembunyi();
+        if (diPuncakHalaman() || kursorDiAtas || header.matches(':focus-within')) return;
+        header.classList.add('header-tersembunyi');
+    }
+
+    function jadwalkanSembunyi() {
+        batalkanJadwalSembunyi();
+        if (diPuncakHalaman() || kursorDiAtas || header.classList.contains('header-tersembunyi')) return;
+        pengaturWaktu = window.setTimeout(sembunyikanHeader, jedaSembunyi);
+    }
+
+    function tampilkanHeader(otomatisSembunyi) {
+        header.classList.remove('header-tersembunyi');
+        if (otomatisSembunyi && !diPuncakHalaman() && !kursorDiAtas) {
+            jadwalkanSembunyi();
+        } else {
+            batalkanJadwalSembunyi();
+        }
+    }
 
     function perbaruiHeader() {
         sedangDijadwalkan = false;
         const posisiSekarang = Math.max(window.scrollY, 0);
-        const ambangHeader = header.offsetHeight + 24;
 
-        if (posisiSekarang <= ambangHeader) {
-            header.classList.remove('header-tersembunyi');
+        if (diPuncakHalaman()) {
+            tampilkanHeader(false);
             posisiTerakhir = posisiSekarang;
             return;
         }
@@ -23,9 +56,9 @@ function inisialisasiHeaderScroll() {
         if (Math.abs(selisih) < batasSelisih) return;
 
         if (selisih > 0 && !kursorDiAtas) {
-            header.classList.add('header-tersembunyi');
+            sembunyikanHeader();
         } else if (selisih < 0) {
-            header.classList.remove('header-tersembunyi');
+            tampilkanHeader(true);
         }
 
         posisiTerakhir = posisiSekarang;
@@ -41,11 +74,32 @@ function inisialisasiHeaderScroll() {
         const tinggiAktif = header.classList.contains('header-tersembunyi')
             ? zonaAtasKursor
             : header.offsetHeight;
-        kursorDiAtas = peristiwa.clientY <= tinggiAktif;
-        if (kursorDiAtas) {
-            header.classList.remove('header-tersembunyi');
+        const diAtasSekarang = peristiwa.clientY <= tinggiAktif;
+
+        if (diAtasSekarang) {
+            kursorDiAtas = true;
+            tampilkanHeader(false);
+        } else if (kursorDiAtas) {
+            kursorDiAtas = false;
+            jadwalkanSembunyi();
         }
     }, { passive: true });
+
+    document.addEventListener('mouseleave', () => {
+        if (!kursorDiAtas) return;
+        kursorDiAtas = false;
+        jadwalkanSembunyi();
+    });
+
+    header.addEventListener('focusin', () => {
+        tampilkanHeader(false);
+    });
+
+    header.addEventListener('focusout', () => {
+        window.requestAnimationFrame(() => {
+            if (!header.matches(':focus-within')) jadwalkanSembunyi();
+        });
+    });
 }
 
 if (document.readyState === 'loading') {
